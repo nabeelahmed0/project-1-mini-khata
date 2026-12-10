@@ -25,6 +25,6 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+- Before you change any file, tell me in one line which file and why. I can catch a wrong plan before it is written.
+- Never put real customer data in code, tests or examples. Use only made-up names and phone numbers. It matches the sheet's data rule.
+- Refused actions must change nothing and return a clear message. This repeats R6, but it is the rule most likely to break, so it is worth pinning for the agent.
