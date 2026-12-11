@@ -16,6 +16,7 @@
 - R5: A payment cannot be more than the balance.
 - R6: If something is refused, nothing changes and the page shows a clear message.
 - R7: The data is still there after refreshing the page.
+- R8: If a user is blocked or blacklisted, the system must reject any new registration or login attempt that uses the same identifying details (such as phone number, email). The user should be shown a clear message stating that their access is blocked.
 
 ## Not included
 - Login, online payment, SMS.

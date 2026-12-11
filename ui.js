@@ -58,7 +58,7 @@ function render() {
 
   const table = document.createElement("table");
   const headRow = document.createElement("tr");
-  const headings = ["Name", "Phone", "Limit", "Balance"];
+  const headings = ["Name", "Phone", "Limit", "Balance", "Status", "Action"];
   for (let i = 0; i < headings.length; i++) {
     const th = document.createElement("th");
     th.textContent = headings[i];
@@ -69,10 +69,26 @@ function render() {
   for (let i = 0; i < customers.length; i++) {
     const customer = customers[i];
     const row = document.createElement("tr");
+    if (customer.blocked) {
+      row.className = "blocked-row";
+    }
     addCell(row, customer.name);
     addCell(row, customer.phone);
     addCell(row, "Rs " + customer.limit, "num");
     addCell(row, "Rs " + khata.getBalance(customer.phone), "num");
+    addCell(row, customer.blocked ? "Blocked" : "Active", customer.blocked ? "blocked" : "active");
+
+    const action = document.createElement("td");
+    action.className = "row-action";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = customer.blocked ? "Unblock" : "Block";
+    button.addEventListener("click", function () {
+      toggleBlock(customer.phone, !customer.blocked);
+    });
+    action.appendChild(button);
+    row.appendChild(action);
+
     table.appendChild(row);
   }
   list.appendChild(table);
@@ -89,6 +105,18 @@ function finish(result, form, successText) {
     return;
   }
   showMessage(result.error, true);
+}
+
+// R8: block or unblock a phone number. Save and redraw only when it worked (R6).
+function toggleBlock(phone, blocked) {
+  const result = khata.blockCustomer(phone, blocked);
+  if (!result.ok) {
+    showMessage(result.error, true);
+    return;
+  }
+  saveData();
+  showMessage(blocked ? "Phone number blocked." : "Phone number unblocked.", false);
+  render();
 }
 
 document.getElementById("customer-form").addEventListener("submit", function (event) {

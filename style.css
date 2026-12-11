@@ -152,6 +152,30 @@ th:last-child {
   font-variant-numeric: tabular-nums;
 }
 
+td.active {
+  color: var(--ok);
+}
+
+td.blocked {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.blocked-row td {
+  background: var(--error-bg);
+}
+
+td.row-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+td.row-action button {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
 .empty {
   margin: 0;
   color: var(--muted);

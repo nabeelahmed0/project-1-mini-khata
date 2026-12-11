@@ -47,6 +47,7 @@ function copyCustomers(customers) {
       name: customer.name,
       phone: customer.phone,
       limit: customer.limit,
+      blocked: customer.blocked === true,
       entries: copyEntries(customer.entries),
     });
   }
@@ -113,7 +114,13 @@ function loadCustomers(savedData) {
       entries.push({ type: entry.type, amount: amount, date: entry.date });
     }
 
-    loaded.push({ name: name, phone: phone, limit: limit, entries: entries });
+    loaded.push({
+      name: name,
+      phone: phone,
+      limit: limit,
+      blocked: item.blocked === true,
+      entries: entries,
+    });
   }
   return loaded;
 }
@@ -143,7 +150,13 @@ function createKhata(savedData) {
     }
 
     // R1: two customers cannot share a phone number.
-    if (findCustomer(customers, phone) !== null) {
+    // R8: a blocked phone number cannot be registered again, and the message
+    // must say that the number is blocked.
+    const existing = findCustomer(customers, phone);
+    if (existing !== null) {
+      if (existing.blocked === true) {
+        return { ok: false, error: "This phone number is blocked." };
+      }
       return {
         ok: false,
         error: "A customer with this phone number already exists.",
@@ -151,7 +164,13 @@ function createKhata(savedData) {
     }
 
     // R6: only after every check passes does anything change.
-    customers.push({ name: name, phone: phone, limit: limit, entries: [] });
+    customers.push({
+      name: name,
+      phone: phone,
+      limit: limit,
+      blocked: false,
+      entries: [],
+    });
     return { ok: true };
   }
 
@@ -246,11 +265,24 @@ function createKhata(savedData) {
     return { version: 1, customers: copyCustomers(customers) };
   }
 
+  // R8, R6: block or unblock a customer's phone number, so it cannot be used
+  // for a new registration. Only the flag changes: the customer, the entries
+  // and the balance stay, and an unknown phone is refused.
+  function blockCustomer(phone, blocked) {
+    const customer = findCustomer(customers, phone);
+    if (customer === null) {
+      return { ok: false, error: "No customer with this phone number." };
+    }
+    customer.blocked = blocked === true;
+    return { ok: true };
+  }
+
   return {
     addCustomer: addCustomer,
     addUdhaar: addUdhaar,
     addPayment: addPayment,
     getBalance: getBalance,
     getData: getData,
+    blockCustomer: blockCustomer,
   };
 }

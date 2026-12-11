@@ -201,3 +201,40 @@ test("T26 (R7) Saved data with a bad date is treated as corrupt", () => {
   });
   equal(bad.getData().customers.length, 0, "Customers");
 });
+
+// MY TESTS (added for R8: a blocked phone number cannot register again)
+test("T27 (R8, R6) A blocked phone cannot be added again and says it is blocked", () => {
+  const k = shop();
+  accepted(k.blockCustomer("0300-1", true), "Block");
+  const r = k.addCustomer({ name: "Imran", phone: "0300-1", limit: 2000 });
+  refused(r, "Blocked registration");
+  equal(r.error, "This phone number is blocked.", "Message");
+  equal(k.getData().customers.length, 1, "Customer count");
+});
+test("T28 (R8, R6) Blocking keeps the customer, the entries and the balance", () => {
+  const k = shop();
+  k.addUdhaar("0300-1", 1500, "2026-12-01");
+  accepted(k.blockCustomer("0300-1", true), "Block");
+  equal(k.getData().customers[0].blocked, true, "Blocked flag");
+  equal(k.getBalance("0300-1"), 1500, "Balance");
+  equal(k.getData().customers[0].entries.length, 1, "Entries");
+  refused(k.blockCustomer("0999", true), "Unknown phone");
+  equal(k.getData().customers.length, 1, "Customer count");
+});
+test("T29 (R8, R7) The blocked flag survives saving and reloading", () => {
+  const k = shop();
+  k.blockCustomer("0300-1", true);
+  const again = createKhata(JSON.parse(JSON.stringify(k.getData())));
+  const r = again.addCustomer({ name: "Imran", phone: "0300-1", limit: 2000 });
+  refused(r, "Blocked after reload");
+  equal(r.error, "This phone number is blocked.", "Message");
+});
+test("T30 (R8, R6) After unblocking, the phone gives the normal duplicate message", () => {
+  const k = shop();
+  k.blockCustomer("0300-1", true);
+  accepted(k.blockCustomer("0300-1", false), "Unblock");
+  const r = k.addCustomer({ name: "Imran", phone: "0300-1", limit: 2000 });
+  refused(r, "Duplicate after unblock");
+  equal(r.error, "A customer with this phone number already exists.", "Message");
+});
+
