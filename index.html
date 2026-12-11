@@ -1,8 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Khata</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-  <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <header>
+    <h1>Mini Khata</h1>
+    <p class="intro">Udhaar, payments and balances for one shop.</p>
+  </header>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <section>
+    <h2>Add a customer</h2>
+    <form id="customer-form">
+      <label for="customer-name">Name
+        <input id="customer-name" type="text" autocomplete="off">
+      </label>
+      <label for="customer-phone">Phone
+        <input id="customer-phone" type="tel" autocomplete="off">
+      </label>
+      <label for="customer-limit">Udhaar limit (Rs)
+        <input id="customer-limit" type="text" inputmode="numeric" autocomplete="off">
+      </label>
+      <button type="submit">Add customer</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Add udhaar</h2>
+    <form id="udhaar-form">
+      <label for="udhaar-phone">Phone
+        <input id="udhaar-phone" type="tel" autocomplete="off">
+      </label>
+      <label for="udhaar-amount">Amount (Rs)
+        <input id="udhaar-amount" type="text" inputmode="numeric" autocomplete="off">
+      </label>
+      <label for="udhaar-date">Date
+        <input id="udhaar-date" type="date">
+      </label>
+      <button type="submit">Add udhaar</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Take a payment</h2>
+    <form id="payment-form">
+      <label for="payment-phone">Phone
+        <input id="payment-phone" type="tel" autocomplete="off">
+      </label>
+      <label for="payment-amount">Amount (Rs)
+        <input id="payment-amount" type="text" inputmode="numeric" autocomplete="off">
+      </label>
+      <label for="payment-date">Date
+        <input id="payment-date" type="date">
+      </label>
+      <button type="submit">Record payment</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Customers</h2>
+    <div id="customers"></div>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
