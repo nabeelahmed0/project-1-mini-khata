@@ -94,7 +94,19 @@ function createKhata(savedData) {
       return { ok: false, error: "No customer with this phone number." };
     }
 
-    // R3: accepted udhaar is recorded. The R4 limit check comes in Task 3.
+    // R4: exactly at the limit is allowed; one rupee more is refused.
+    const balance = getBalance(customer.phone);
+    if (balance + rupees > customer.limit) {
+      return {
+        ok: false,
+        error:
+          "This udhaar would take the balance above the limit of " +
+          customer.limit +
+          " rupees.",
+      };
+    }
+
+    // R3: accepted udhaar is recorded.
     customer.entries.push({ type: "udhaar", amount: rupees, date: date });
     return { ok: true };
   }
